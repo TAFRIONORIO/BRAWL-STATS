@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BRAWL STATS — Player Analytics</title>
+<style>
+:root{--bg:#0b0d13;--panel:#141923;--panel2:#1a2230;--text:#f3f5fa;--muted:#8e9aaf;--line:#273142;--accent:#ffca38;--blue:#5b8cff;--green:#42d69b;--red:#ff657a;--shadow:0 18px 50px #0005}
+[data-theme=light]{--bg:#f2f4f8;--panel:#fff;--panel2:#f5f7fb;--text:#18202d;--muted:#697589;--line:#e1e6ef;--shadow:0 16px 42px #23304a12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;transition:.2s}
+button,input,select{font:inherit}button{cursor:pointer;border:0}a{color:inherit;text-decoration:none}
+.shell{max-width:1220px;margin:auto;padding:22px 24px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:32px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:950;letter-spacing:.7px;font-size:19px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#ffdf54,#ff9b28);display:grid;place-items:center;color:#1a1b20;font-size:22px;box-shadow:0 7px 20px #ffb52c35}
+.nav{display:flex;gap:5px;background:var(--panel);padding:5px;border:1px solid var(--line);border-radius:13px}.nav button{background:transparent;color:var(--muted);padding:9px 13px;border-radius:9px;font-size:13px;font-weight:700}.nav button.active{background:var(--panel2);color:var(--text)}
+.actions{display:flex;gap:8px}.iconbtn,.ghost{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:11px;padding:9px 12px}
+.hero{padding:30px;border:1px solid var(--line);border-radius:22px;background:radial-gradient(ellipse at 90% 0%,#354b7735,transparent 42%),var(--panel);box-shadow:var(--shadow);position:relative;overflow:hidden}
+.eyebrow{font-size:11px;letter-spacing:1.8px;color:var(--accent);font-weight:900}.hero h1{font-size:clamp(27px,4vw,42px);line-height:1.12;letter-spacing:-1.5px;margin:9px 0}.sub{color:var(--muted);margin:0 0 22px}
+.search{display:flex;gap:9px;max-width:670px}.search input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--text);outline:none}.search input:focus{border-color:var(--blue)}.primary{background:var(--accent);color:#17191f;padding:13px 18px;border-radius:12px;font-weight:900}.tiny{font-size:11px;color:var(--muted);margin-top:12px}
+.demo{display:inline-flex;align-items:center;gap:7px;background:#ffca3818;color:var(--accent);border:1px solid #ffca3838;border-radius:20px;padding:5px 9px;font-size:10px;font-weight:900;letter-spacing:.7px}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:27px 0 13px}.sectionhead h2{font-size:16px;margin:0;letter-spacing:-.2px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px}.stat .label{color:var(--muted);font-size:12px}.stat .value{font-size:25px;font-weight:900;letter-spacing:-.7px;margin-top:5px}.stat .hint{font-size:11px;color:var(--muted);margin-top:2px}
+.profile{display:grid;grid-template-columns:1.25fr .75fr;gap:13px;margin-top:13px}.player{display:flex;align-items:center;gap:15px}.avatar{width:65px;height:65px;border-radius:19px;background:linear-gradient(145deg,#3a8bff,#7544c8);display:grid;place-items:center;font-size:32px}.player h2{margin:0;font-size:22px}.tag{font-size:12px;color:var(--muted)}.playerline{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.pill{background:var(--panel2);border:1px solid var(--line);padding:4px 8px;border-radius:7px;font-size:11px;color:var(--muted)}
+.profilemeta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px}.mini{background:var(--panel2);padding:11px;border-radius:11px}.mini b{display:block;font-size:17px}.mini span{font-size:10px;color:var(--muted)}
+.rankbox{display:flex;justify-content:space-between;align-items:center}.rankicon{width:58px;height:58px;border-radius:17px;background:linear-gradient(145deg,#6d6dff,#292f78);display:grid;place-items:center;font-size:28px}.rankbox h3{margin:0 0 2px}.rankbox p{margin:0;color:var(--muted);font-size:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:13px}.barrow{display:grid;grid-template-columns:90px 1fr 48px;align-items:center;gap:9px;margin:13px 0;font-size:12px}.bar{height:8px;background:var(--panel2);border-radius:20px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),#8e6cff);border-radius:20px}
+.brawlers{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.brawler{background:var(--panel2);border:1px solid var(--line);padding:11px;border-radius:12px}.brawler .emoji{font-size:23px}.brawler b{display:block;font-size:12px;margin-top:4px}.brawler small{color:var(--muted);font-size:10px}
+.table{width:100%;border-collapse:collapse;font-size:12px}.table th{text-align:left;color:var(--muted);font-weight:700;padding:10px;border-bottom:1px solid var(--line)}.table td{padding:12px 10px;border-bottom:1px solid var(--line)}.table tr:last-child td{border:0}.pos{color:var(--accent);font-weight:900}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:12px}.compare input{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);padding:12px;border-radius:10px;margin:7px 0 12px}.compare button{width:100%}
+.hidden{display:none!important}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 15px;border-radius:10px;font-size:12px;box-shadow:var(--shadow);z-index:5}
+footer{border-top:1px solid var(--line);margin-top:28px;padding-top:17px;color:var(--muted);font-size:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:850px){.nav{display:none}.grid{grid-template-columns:repeat(2,1fr)}.profile{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
+@media(max-width:520px){.shell{padding:15px}.hero{padding:22px 17px}.search{flex-direction:column}.search button{width:100%}.brawlers{grid-template-columns:repeat(2,1fr)}.compare{grid-template-columns:1fr}.stat{padding:13px}.stat .value{font-size:21px}}
+@media print{body{background:white;color:#111}.top,.hero,.actions,.nav,footer,.tiny{display:none!important}.shell{max-width:none;padding:0}.card,.stat{break-inside:avoid;background:white;color:#111;border:1px solid #ddd}.muted,.stat .label,.tag{color:#555!important}}
+</style>
+</head>
+<body>
+<div class="shell" id="app">
+<header class="top">
+ <div class="brand"><div class="logo">★</div><span>BRAWL<span style="color:var(--accent)">STATS</span></span></div>
+ <nav class="nav"><button class="active" data-tab="profile">Perfil</button><button data-tab="compare">Comparar</button><button data-tab="leaderboard">Ranking global</button></nav>
+ <div class="actions"><button class="iconbtn" id="theme" title="Alternar tema">☼</button><select class="ghost" id="lang" aria-label="Idioma"><option value="pt">PT</option><option value="en">EN</option><option value="es">ES</option></select><button class="iconbtn" id="settings" title="Configurações">⚙</button></div>
+</header>
+<main>
+<section class="hero">
+ <div class="eyebrow">PLAYER ANALYTICS / BRAWL STARS</div>
+ <h1 id="headline">Suas estatísticas.<br>Sem achismos.</h1>
+ <p class="sub" id="subline">Consulte um perfil pelo ID e acompanhe cada troféu.</p>
+ <div class="search"><input id="playerTag" placeholder="Digite a tag do jogador • Ex: #2PP" value="#2PP"><button class="primary" id="searchBtn">Buscar jogador ↗</button></div>
+ <div class="tiny">A busca atual usa um perfil demonstrativo. Conecte uma API oficial para consultar contas reais.</div>
+</section>
+<div id="profileView">
+ <div class="sectionhead"><h2>Visão geral do jogador</h2><span class="demo">● DEMONSTRAÇÃO</span></div>
+ <div class="card">
+  <div class="player"><div class="avatar">⚡</div><div><div class="playerline"><h2 id="playerName">Player Example</h2><span class="pill">CLUBE • STATS LAB</span></div><div class="tag" id="playerId">#2PP0EXAMPLE · Perfil de demonstração</div></div></div>
+  <div class="profilemeta"><div class="mini"><b>42</b><span>Nível de experiência*</span></div><div class="mini"><b>24.680</b><span>Recorde de troféus*</span></div><div class="mini"><b>2021</b><span>Conta desde*</span></div></div>
+ </div>
+ <div class="grid" style="margin-top:13px">
+  <div class="stat"><div class="label">Troféus atuais</div><div class="value">23.450</div><div class="hint">Total da conta*</div></div>
+  <div class="stat"><div class="label">Vitórias 3v3</div><div class="value">1.284</div><div class="hint">Dado demonstrativo</div></div>
+  <div class="stat"><div class="label">Vitórias solo</div><div class="value">386</div><div class="hint">Dado demonstrativo</div></div>
+  <div class="stat"><div class="label">Vitórias dupla</div><div class="value">512</div><div class="hint">Dado demonstrativo</div></div>
+ </div>
+ <div class="profile">
+  <div class="card"><div class="sectionhead" style="margin:0 0 15px"><h2>Atividade do dia</h2><span class="pill">estimativa demo</span></div>
+   <div class="grid" style="grid-template-columns:repeat(3,1fr)"><div class="mini"><b style="color:var(--green)">12</b><span>Vitórias</span></div><div class="mini"><b style="color:var(--red)">5</b><span>Derrotas</span></div><div class="mini"><b>17</b><span>Batalhas</span></div></div>
+   <p class="tiny">A API não fornece um contador oficial de vitórias/derrotas por dia. O site real precisará registrar batalhas periodicamente.</p>
+  </div>
+  <div class="card"><div class="rankbox"><div><span class="eyebrow">RANQUEADA</span><h3>Mítico II</h3><p>1.145 pontos · temporada demo</p></div><div class="rankicon">✦</div></div><div class="bar" style="margin-top:17px;height:7px"><i style="width:68%"></i></div><div class="tiny">Progresso ilustrativo até a próxima divisão.</div></div>
+ </div>
+ <div class="two" style="margin-top:13px">
+  <div class="card"><div class="sectionhead" style="margin-top:0"><h2>Melhores Brawlers</h2><span class="pill">por troféus</span></div><div class="barrow"><span>Edgar</span><div class="bar"><i style="width:96%"></i></div><b>1.050</b></div><div class="barrow"><span>Fang</span><div class="bar"><i style="width:89%"></i></div><b>980</b></div><div class="barrow"><span>Colt</span><div class="bar"><i style="width:82%"></i></div><b>910</b></div><div class="barrow"><span>Surge</span><div class="bar"><i style="width:74%"></i></div><b>820</b></div></div>
+  <div class="card"><div class="sectionhead" style="margin-top:0"><h2>Resumo da conta</h2></div><div class="barrow"><span>Maior troféu</span><b>Edgar</b><b>1.050</b></div><div class="barrow"><span>Menor troféu</span><b>Doug</b><b>12</b></div><div class="barrow"><span>Tempo de jogo</span><b colspan="2">Indisponível</b></div><div class="barrow"><span>Recorde desde 2020</span><b colspan="2">Histórico não disponível</b></div></div>
+ </div>
+ <div class="card" style="margin-top:13px"><div class="sectionhead" style="margin-top:0"><h2>Brawlers da conta</h2><span class="muted" style="font-size:11px">Exemplos ilustrativos</span></div><div class="brawlers">
+  <div class="brawler"><div class="emoji">🤠</div><b>Colt</b><small>910 troféus · Poder 11</small></div><div class="brawler"><div class="emoji">🟣</div><b>Fang</b><small>980 troféus · Poder 11</small></div><div class="brawler"><div class="emoji">🧢</div><b>Edgar</b><small>1.050 troféus · Poder 11</small></div><div class="brawler"><div class="emoji">⚡</div><b>Surge</b><small>820 troféus · Poder 10</small></div><div class="brawler"><div class="emoji">🍔</div><b>Doug</b><small>12 troféus · Poder 7</small></div><div class="brawler"><div class="emoji">🌵</div><b>Spike</b><small>760 troféus · Poder 11</small></div><div class="brawler"><div class="emoji">🎯</div><b>Piper</b><small>735 troféus · Poder 10</small></div><div class="brawler"><div class="emoji">🦇</div><b>Mortis</b><small>690 troféus · Poder 11</small></div>
+ </div></div>
+ <div style="display:flex;justify-content:flex-end;margin-top:13px"><button class="ghost" id="print">▣ Gerar print / salvar PDF</button></div>
+</div>
+<section id="compareView" class="hidden">
+ <div class="sectionhead"><h2>Comparar jogadores</h2><span class="demo">DEMONSTRAÇÃO</span></div>
+ <div class="card"><p class="muted" style="margin-top:0">Insira duas tags para preparar uma comparação. No protótipo, os números são ilustrativos.</p><div class="compare"><label>Jogador A<input placeholder="#TAG_DO_JOGADOR_A" value="#2PP"></label><label>Jogador B<input placeholder="#TAG_DO_JOGADOR_B" value="#ABC"></label></div><button class="primary" id="compareBtn">Comparar estatísticas</button><div id="compareResult" class="hidden"><div class="sectionhead"><h2>Comparação de exemplo</h2></div><table class="table"><tr><th>Estatística</th><th>Jogador A</th><th>Jogador B</th></tr><tr><td>Troféus</td><td>23.450</td><td>21.890</td></tr><tr><td>Vitórias 3v3</td><td>1.284</td><td>1.410</td></tr><tr><td>Vitórias solo</td><td>386</td><td>402</td></tr><tr><td>Recorde</td><td>24.680</td><td>22.300</td></tr></table></div></div>
+</section>
+<section id="leaderboardView" class="hidden">
+ <div class="sectionhead"><h2>Ranking global</h2><span class="demo">AMOSTRA DEMO</span></div>
+ <div class="card"><p class="muted" style="margin-top:0">Exemplo de layout. O ranking real deve ser carregado da API e paginado; não existe uma lista pública de todos os IDs de jogadores.</p><table class="table"><thead><tr><th>#</th><th>Jogador</th><th>Tag</th><th>Troféus</th></tr></thead><tbody><tr><td class="pos">01</td><td>Top Player</td><td>#DEMO01</td><td>98.450</td></tr><tr><td class="pos">02</td><td>Star Master</td><td>#DEMO02</td><td>96.210</td></tr><tr><td class="pos">03</td><td>Legend X</td><td>#DEMO03</td><td>94.870</td></tr><tr><td>04</td><td>Brawl King</td><td>#DEMO04</td><td>93.500</td></tr><tr><td>05</td><td>Ultra Pro</td><td>#DEMO05</td><td>92.180</td></tr></tbody></table></div>
+</section>
+</main>
+<footer><span>© BRAWL STATS · Projeto independente de fãs.</span><span>Não afiliado à Supercell. Dados demonstrativos não representam contas reais.</span></footer>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const tabs=[...document.querySelectorAll('[data-tab]')];
+function showTab(t){tabs.forEach(b=>b.classList.toggle('active',b.dataset.tab===t));$('#profileView').classList.toggle('hidden',t!=='profile');$('#compareView').classList.toggle('hidden',t!=='compare');$('#leaderboardView').classList.toggle('hidden',t!=='leaderboard')}
+tabs.forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$('#theme').onclick=()=>{let light=document.documentElement.dataset.theme!=='light';document.documentElement.dataset.theme=light?'light':'dark';$('#theme').textContent=light?'☾':'☼'};
+$('#settings').onclick=()=>alert('Configurações: altere o tema no botão ☼ e o idioma no seletor PT / EN / ES. Mais opções serão adicionadas na versão conectada.');
+$('#searchBtn').onclick=()=>{let tag=$('#playerTag').value.trim();if(!tag){alert('Digite a tag do jogador.');return}$('#playerId').textContent=tag.toUpperCase()+' · Perfil demonstrativo';$('#playerName').textContent='Jogador de exemplo';showTab('profile');toast('Protótipo: conecte a API para buscar este jogador de verdade.')};
+$('#playerTag').addEventListener('keydown',e=>{if(e.key==='Enter')$('#searchBtn').click()});
+$('#compareBtn').onclick=()=>$('#compareResult').classList.remove('hidden');
+$('#print').onclick=()=>window.print();
+const translations={pt:['Suas estatísticas.','Sem achismos.','Consulte um perfil pelo ID e acompanhe cada troféu.','Buscar jogador ↗'],en:['Your stats.','No guesswork.','Look up a player profile and track every trophy.','Find player ↗'],es:['Tus estadísticas.','Sin suposiciones.','Consulta un perfil por ID y sigue cada trofeo.','Buscar jugador ↗']};
+$('#lang').onchange=()=>{let t=translations[$('#lang').value];$('#headline').innerHTML=t[0]+'<br>'+t[1];$('#subline').textContent=t[2];$('#searchBtn').textContent=t[3];document.documentElement.lang=$('#lang').value==='pt'?'pt-BR':$('#lang').value};
+function toast(msg){let n=document.createElement('div');n.className='toast';n.textContent=msg;document.body.append(n);setTimeout(()=>n.remove(),3000)}
+</script>
+</body></html>
